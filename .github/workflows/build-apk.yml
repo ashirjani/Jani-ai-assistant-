@@ -1,34 +1,43 @@
 name: Build Jani AI APK
 
 on:
-  push:
-    branches: [ "main" ]
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
-          distribution: "temurin"
-          java-version: "17"
+          distribution: temurin
+          java-version: '17'
 
-      - name: Setup Android SDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: 34.0.0
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
 
       - name: Create Android Project around index.html
         run: |
-          mkdir -p app/src/main/java/com/janiai/app
-          mkdir -p app/src/main/res/layout
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/assets
-
-          cp index.html app/src/main/assets/index.html
+          mkdir -p app/src/main/assets app/src/main/java/com/jani/ai
+          if [ -f index.html ]; then
+            cp index.html app/src/main/assets/index.html
+          elif [ -f public/index.html ]; then
+            cp public/index.html app/src/main/assets/index.html
+          else
+            echo "Error: index.html not found in root or public directory"
+            exit 1
+          fi
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "JaniAI"
@@ -42,7 +51,7 @@ jobs:
                   mavenCentral()
               }
               dependencies {
-                  classpath 'com.android.tools.build:gradle:8.3.2'
+                  classpath 'com.android.tools.build:gradle:8.2.2'
               }
           }
           allprojects {
@@ -64,11 +73,11 @@ jobs:
           }
 
           android {
-              namespace 'com.janiai.app'
+              namespace 'com.jani.ai'
               compileSdk 34
 
               defaultConfig {
-                  applicationId "com.janiai.app"
+                  applicationId "com.jani.ai"
                   minSdk 24
                   targetSdk 34
                   versionCode 1
@@ -79,14 +88,6 @@ jobs:
                   release {
                       minifyEnabled false
                   }
-                  debug {
-                      minifyEnabled false
-                  }
-              }
-
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
               }
           }
 
@@ -95,26 +96,34 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/res/values/strings.xml
-          <resources>
-              <string name="app_name">JANI AI</string>
-          </resources>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <WebView xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/webview"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent" />
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+              <application
+                  android:label="Jani AI"
+                  android:usesCleartextTraffic="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/janiai/app/MainActivity.java
-          package com.janiai.app;
+          cat << 'EOF' > app/src/main/java/com/jani/ai/MainActivity.java
+          package com.jani.ai;
 
           import android.Manifest;
           import android.content.pm.PackageManager;
-          import android.os.Build;
           import android.os.Bundle;
           import android.webkit.PermissionRequest;
           import android.webkit.WebChromeClient;
@@ -126,24 +135,25 @@ jobs:
           import androidx.core.content.ContextCompat;
 
           public class MainActivity extends AppCompatActivity {
+              private WebView webView;
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  setContentView(R.layout.activity_main);
 
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-                              != PackageManager.PERMISSION_GRANTED) {
-                          ActivityCompat.requestPermissions(this,
-                                  new String[]{Manifest.permission.RECORD_AUDIO}, 101);
-                      }
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                          != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this,
+                              new String[]{Manifest.permission.RECORD_AUDIO}, 101);
                   }
 
-                  WebView webView = findViewById(R.id.webview);
-                  WebSettings ws = webView.getSettings();
-                  ws.setJavaScriptEnabled(true);
-                  ws.setDomStorageEnabled(true);
-                  ws.setMediaPlaybackRequiresUserGesture(false);
+                  webView = new WebView(this);
+                  setContentView(webView);
+
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
 
                   webView.setWebViewClient(new WebViewClient());
                   webView.setWebChromeClient(new WebChromeClient() {
@@ -158,37 +168,12 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-
-              <application
-                  android:label="@string/app_name"
-                  android:usesCleartextTraffic="true"
-                  android:theme="@style/Theme.AppCompat.NoActionBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:configChanges="orientation|screenSize|keyboardHidden">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
       - name: Build Debug APK with Gradle
-        run: |
-          gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Jani-AI-APK
+          name: Jani-AI-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           
