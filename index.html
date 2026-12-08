@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,10 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>JANI AI v1.0 — Advanced Personal Assistant</title>
   <style>
+    /* ==========================================================================
+       1. ZERO-DEPENDENCY SYSTEM RESET & DESIGN TOKENS
+       ========================================================================== */
     :root {
       --bg-deep: #020813;
       --bg-mid: #051630;
       --panel-bg: rgba(4, 18, 42, 0.84);
+      --panel-bg-solid: #04132b;
       --cyan: #00f3ff;
       --cyan-mid: #00b8ff;
       --blue-core: #0066ff;
@@ -35,6 +40,7 @@
       overflow-x: hidden;
     }
 
+    /* Background Canvas Fixed Behind Everything */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -44,9 +50,15 @@
       pointer-events: none;
     }
 
-    .glow-text { text-shadow: 0 0 8px rgba(0, 243, 255, 0.75); }
-    .glow-white { text-shadow: 0 0 10px rgba(255, 255, 255, 0.55), 0 0 18px rgba(0, 243, 255, 0.65); }
+    /* Typography Glow Utilities (GPU friendly) */
+    .glow-text {
+      text-shadow: 0 0 8px rgba(0, 243, 255, 0.75);
+    }
+    .glow-white {
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.55), 0 0 18px rgba(0, 243, 255, 0.65);
+    }
 
+    /* Chamfered Cyberpunk Card Frame */
     .hud-card {
       position: relative;
       background: linear-gradient(180deg, rgba(6, 26, 56, 0.86) 0%, rgba(3, 13, 30, 0.92) 100%);
@@ -75,15 +87,35 @@
       text-shadow: 0 0 8px rgba(0, 243, 255, 0.6);
     }
 
-    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    @keyframes floatAvatar { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
-    @keyframes pingRing { 0% { transform: scale(0.9); opacity: 0.85; } 100% { transform: scale(1.38); opacity: 0; } }
+    /* Animations */
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes floatAvatar {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes pulseBeacon {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    @keyframes pingRing {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
 
     .spin-cw { animation: spinCW 36s linear infinite; transform-origin: center; }
     .spin-ccw { animation: spinCCW 24s linear infinite; transform-origin: center; }
     .avatar-float { animation: floatAvatar 4.5s ease-in-out infinite; }
 
+    /* ==========================================================================
+       2. MOBILE-FIRST PORTRAIT LAYOUT (Default Upright Phone Screen)
+       ========================================================================== */
     #app-shell {
       position: relative;
       z-index: 10;
@@ -95,6 +127,7 @@
       gap: 12px;
     }
 
+    /* Top Header */
     .top-bar {
       display: flex;
       align-items: center;
@@ -106,11 +139,36 @@
       border-radius: 8px;
     }
 
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #ffffff; line-height: 1.1; }
-    .brand-title span { font-size: 13px; font-weight: 600; color: #4ceeff; }
-    .brand-sub { font-size: 11px; color: #8edcf6; }
-    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4ceeff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #8edcf6;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
     .tagline-pill {
       display: none;
@@ -137,9 +195,20 @@
       cursor: pointer;
     }
 
-    .hud-grid { display: flex; flex-direction: column; gap: 12px; }
-    .col-left, .col-center-left, .col-center, .col-right { display: flex; flex-direction: column; gap: 12px; }
+    /* Main Grid Container */
+    .hud-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
+    .col-left, .col-center-left, .col-center, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Center Avatar + Hex Banner */
     .center-hero {
       position: relative;
       display: flex;
@@ -151,33 +220,11 @@
 
     .avatar-stage {
       position: relative;
-      width: 240px;
-      height: 240px;
+      width: 250px;
+      height: 250px;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .avatar-core-circle {
-      position: relative;
-      width: 158px;
-      height: 158px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 2px solid #00f3ff;
-      background: radial-gradient(circle, #0a2d5c 0%, #030e22 100%);
-      box-shadow: 0 0 24px rgba(0, 243, 255, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-    }
-
-    .avatar-core-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
     }
 
     .hero-banner {
@@ -185,8 +232,8 @@
       z-index: 15;
       width: 94%;
       max-width: 390px;
-      margin-top: -30px;
-      padding: 9px 18px;
+      margin-top: -34px;
+      padding: 10px 18px;
       text-align: center;
       background: linear-gradient(180deg, rgba(7, 34, 72, 0.94) 0%, rgba(3, 16, 38, 0.97) 100%);
       border: 2px solid #00f3ff;
@@ -194,16 +241,41 @@
       clip-path: polygon(26px 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 26px 100%, 0 50%);
     }
 
-    .hero-banner h2 { font-size: 26px; font-weight: 900; letter-spacing: 3px; color: #ffffff; line-height: 1.05; }
-    .hero-banner .sub1 { font-size: 12.5px; font-weight: 600; color: #dcf8ff; margin-top: 2px; }
-    .hero-banner .sub2 { font-size: 11px; font-weight: 600; color: #4ceeff; letter-spacing: 0.8px; margin-top: 2px; }
+    .hero-banner h2 {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+      line-height: 1.05;
+    }
 
-    .voice-module { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+    .hero-banner .sub1 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #dcf8ff;
+      margin-top: 2px;
+    }
+
+    .hero-banner .sub2 {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4ceeff;
+      letter-spacing: 0.8px;
+      margin-top: 2px;
+    }
+
+    /* Voice Visualizer & Mic Section */
+    .voice-module {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
 
     .wave-box {
       position: relative;
       width: 100%;
-      height: 98px;
+      height: 106px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -215,8 +287,8 @@
     .mic-btn {
       position: absolute;
       z-index: 10;
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       background: radial-gradient(circle, #082b5c 0%, #031229 100%);
       border: 2.5px solid #5ceeff;
@@ -226,12 +298,10 @@
       justify-content: center;
       cursor: pointer;
       color: #aefaff;
-      font-size: 22px;
     }
 
-    .mic-btn.active-mic {
-      border-color: #4ade80;
-      box-shadow: 0 0 22px rgba(74, 222, 128, 0.9);
+    .mic-btn:active {
+      transform: scale(0.94);
     }
 
     .mic-ring {
@@ -248,17 +318,26 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 5px 24px;
+      padding: 6px 26px;
       background: rgba(4, 20, 44, 0.9);
       border: 1px solid #00e1ff;
       clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #dff9ff;
     }
 
-    .nav-panel { padding: 10px; }
-    .nav-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    /* Navigation Menu (Horizontal Pills on Portrait, Vertical Sidebar on Landscape) */
+    .nav-panel {
+      padding: 10px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .nav-btn {
       flex: 1 1 calc(50% - 6px);
       display: flex;
@@ -272,7 +351,9 @@
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
     }
+
     .nav-btn.active {
       background: linear-gradient(90deg, rgba(0, 180, 255, 0.38) 0%, rgba(0, 243, 255, 0.14) 100%);
       border-color: #00f3ff;
@@ -280,14 +361,55 @@
       box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.35);
     }
 
-    .status-panel { padding: 12px 14px; }
-    .stat-row { margin-bottom: 8px; }
-    .stat-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
-    .stat-label { display: flex; align-items: center; gap: 6px; color: #d6f6ff; }
-    .stat-val { font-family: var(--font-mono); color: #ffffff; font-weight: 700; }
-    .bar-track { width: 100%; height: 6px; background: rgba(2, 16, 36, 0.95); border: 1px solid rgba(0, 243, 255, 0.35); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #0099ff, #5ceeff); border-radius: 99px; box-shadow: 0 0 8px #00f3ff; transition: width 0.5s ease; }
+    /* System Status Bars */
+    .status-panel {
+      padding: 12px 14px;
+    }
 
+    .stat-row {
+      margin-bottom: 9px;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #d6f6ff;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(2, 16, 36, 0.95);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0099ff, #5ceeff);
+      border-radius: 99px;
+      box-shadow: 0 0 8px #00f3ff;
+      transition: width 0.5s ease;
+    }
+
+    /* Holographic Earth Card */
     .earth-panel {
       position: relative;
       display: flex;
@@ -295,28 +417,45 @@
       align-items: center;
       justify-content: center;
       padding: 6px;
-      min-height: 180px;
+      min-height: 210px;
     }
 
-    .globe-sphere {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      border: 1.5px solid #00f3ff;
-      background:
-        radial-gradient(circle at 35% 30%, rgba(0, 243, 255, 0.35), rgba(2, 18, 42, 0.92)),
-        repeating-linear-gradient(0deg, transparent 0 13px, rgba(0, 243, 255, 0.2) 13px 14px),
-        repeating-linear-gradient(90deg, transparent 0 13px, rgba(0, 243, 255, 0.2) 13px 14px);
-      box-shadow: 0 0 24px rgba(0, 243, 255, 0.35), inset 0 0 16px rgba(0, 243, 255, 0.25);
-      animation: spinCW 16s linear infinite;
+    /* AI Core Card */
+    .aicore-panel {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
-    .aicore-panel { padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
-    .aicore-info p { font-size: 12.5px; line-height: 1.45; color: #bceeff; }
+    .aicore-info p {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #bceeff;
+    }
 
-    .clock-panel { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .clock-time { font-size: 30px; font-weight: 800; letter-spacing: 1.5px; color: #ffffff; line-height: 1; }
-    .clock-date { font-size: 12.5px; color: #9be8ff; margin-top: 5px; }
+    /* Clock & Weather Card */
+    .clock-panel {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .clock-time {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .clock-date {
+      font-size: 13px;
+      color: #9be8ff;
+      margin-top: 5px;
+    }
 
     .weather-box {
       display: flex;
@@ -328,59 +467,127 @@
       cursor: pointer;
     }
 
-    .activity-panel { padding: 12px 14px; }
-    .activity-list { list-style: none; display: flex; flex-direction: column; gap: 7px; max-height: 150px; overflow-y: auto; }
-    .activity-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #dff8ff; gap: 6px; }
-    .activity-left { display: flex; align-items: center; gap: 7px; }
-    .activity-time { font-size: 10.5px; color: #79cde8; white-space: nowrap; }
+    /* Recent Activity Card */
+    .activity-panel {
+      padding: 12px 14px;
+    }
 
-    .actions-panel { padding: 12px 14px; }
-    .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .activity-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #dff8ff;
+    }
+
+    .activity-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .activity-time {
+      font-size: 11px;
+      color: #79cde8;
+      white-space: nowrap;
+    }
+
+    /* Quick Actions Card */
+    .actions-panel {
+      padding: 12px 14px;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .q-btn {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 9px 11px;
+      padding: 9px 12px;
       background: linear-gradient(90deg, rgba(0, 120, 235, 0.28) 0%, rgba(0, 243, 255, 0.12) 100%);
       border: 1px solid rgba(0, 243, 255, 0.6);
       clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .cmd-ready-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .q-btn:active {
+      transform: scale(0.97);
+      background: rgba(0, 243, 255, 0.32);
+    }
+
+    /* Bottom-Right Command Ready Bar */
+    .cmd-ready-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
     .cmd-bar {
       width: 100%;
-      padding: 9px 14px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: rgba(4, 18, 42, 0.9);
       border: 1.5px solid #00e1ff;
       clip-path: polygon(18px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px));
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 1px;
       color: #9beeff;
     }
 
     .stripes {
-      width: 42px;
-      height: 13px;
+      width: 44px;
+      height: 14px;
       background: repeating-linear-gradient(-55deg, #00e1ff, #00e1ff 4px, transparent 4px, transparent 9px);
     }
 
+    /* ==========================================================================
+       3. WIDESCREEN LANDSCAPE LAYOUT (Matches Reference Image 100% on Phone Landscape & Desktop)
+       ========================================================================== */
     @media (orientation: landscape) and (min-width: 560px) {
-      html, body { overflow: hidden; height: 100vh; }
-      #app-shell { height: 100vh; min-height: 100vh; padding: 6px 10px 8px; gap: 6px; justify-content: space-between; }
-      .top-bar { padding: 2px 8px; background: transparent; border-bottom: 1px solid rgba(0, 243, 255, 0.4); border-radius: 0; flex-shrink: 0; }
-      .brand-title { font-size: clamp(15px, 2vw, 23px); }
-      .brand-sub { font-size: clamp(9px, 1vw, 12.5px); }
-      .tagline-pill { display: block; font-size: clamp(10px, 1.15vw, 13.5px); }
+      html, body {
+        overflow: hidden;
+        height: 100vh;
+      }
+
+      #app-shell {
+        height: 100vh;
+        min-height: 100vh;
+        padding: 6px 10px 8px;
+        gap: 6px;
+        justify-content: space-between;
+      }
+
+      .top-bar {
+        padding: 2px 8px;
+        background: transparent;
+        border-bottom: 1px solid rgba(0, 243, 255, 0.4);
+        border-radius: 0;
+        flex-shrink: 0;
+      }
+
+      .brand-title { font-size: clamp(15px, 2.1vw, 24px); }
+      .brand-sub { font-size: clamp(9px, 1.1vw, 13px); }
+      .tagline-pill { display: block; font-size: clamp(10px, 1.15vw, 14px); }
       .rotate-btn { display: none; }
 
+      /* 4-Zone Tactical Widescreen Grid matching the Reference Image */
       .hud-grid {
         flex: 1;
         min-height: 0;
@@ -391,70 +598,171 @@
         align-items: stretch;
       }
 
-      .col-left { justify-content: flex-start; padding-top: 8px; min-height: 0; }
-      .nav-panel { padding: 6px; }
-      .nav-list { flex-direction: column; flex-wrap: nowrap; gap: 3px; }
-      .nav-btn { flex: none; padding: clamp(4px, 0.8vh, 8px) 8px; font-size: clamp(10px, 1.1vw, 13px); gap: 7px; }
+      /* Column 1: Left Navigation Sidebar */
+      .col-left {
+        justify-content: flex-start;
+        padding-top: 12px;
+        min-height: 0;
+      }
+      .nav-panel {
+        padding: 6px;
+      }
+      .nav-list {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 3px;
+      }
+      .nav-btn {
+        flex: none;
+        padding: clamp(4px, 0.85vh, 8px) 8px;
+        font-size: clamp(10px, 1.15vw, 13.5px);
+        gap: 7px;
+      }
 
-      .col-center-left { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; min-height: 0; }
-      .status-panel { padding: 7px 10px; }
-      .card-title { font-size: clamp(11px, 1.2vw, 14.5px); margin-bottom: 4px; }
+      /* Column 2: System Status + Holographic Earth + AI Core */
+      .col-center-left {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 6px;
+        min-height: 0;
+      }
+      .status-panel {
+        padding: 7px 10px;
+      }
+      .card-title {
+        font-size: clamp(11px, 1.25vw, 15px);
+        margin-bottom: 4px;
+      }
       .stat-row { margin-bottom: 4px; }
-      .stat-header { font-size: clamp(9.5px, 1vw, 12px); margin-bottom: 2px; }
+      .stat-header { font-size: clamp(9.5px, 1.05vw, 12.5px); margin-bottom: 2px; }
       .bar-track { height: 4px; }
-      #net-canvas { height: 22px !important; }
+      #net-canvas { height: 24px !important; }
 
-      .earth-panel { min-height: 0; padding: 0; background: transparent; border: none; box-shadow: none; clip-path: none; }
+      .earth-panel {
+        min-height: 0;
+        padding: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        clip-path: none;
+      }
       .earth-panel::before { display: none; }
-      .globe-sphere { width: 82px; height: 82px; }
 
-      .aicore-panel { padding: 6px 10px; gap: 8px; }
-      .aicore-info p { font-size: clamp(9.5px, 1vw, 12px); line-height: 1.3; }
+      .aicore-panel {
+        padding: 6px 10px;
+        gap: 8px;
+      }
+      .aicore-info p {
+        font-size: clamp(9.5px, 1.05vw, 12.5px);
+        line-height: 1.3;
+      }
 
-      .col-center { display: grid; grid-template-rows: 1fr auto auto; align-items: center; justify-items: center; gap: 4px; min-height: 0; }
-      .center-hero { width: 100%; height: 100%; min-height: 0; padding-top: 0; justify-content: flex-end; }
-      .avatar-stage { width: min(28vw, 40vh); height: min(28vw, 40vh); }
-      .avatar-core-circle { width: min(17vw, 24vh); height: min(17vw, 24vh); }
-      .hero-banner { width: 96%; max-width: 440px; margin-top: -22px; padding: 6px 14px; }
-      .hero-banner h2 { font-size: clamp(18px, 2.5vw, 32px); }
-      .hero-banner .sub1 { font-size: clamp(9.5px, 1.15vw, 14px); }
-      .hero-banner .sub2 { font-size: clamp(8.5px, 1vw, 12px); }
+      /* Column 3: Central Avatar + JANI AI Banner + Voice Wave Visualizer */
+      .col-center {
+        display: grid;
+        grid-template-rows: 1fr auto auto;
+        align-items: center;
+        justify-items: center;
+        gap: 4px;
+        min-height: 0;
+      }
+      .center-hero {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        padding-top: 0;
+        justify-content: flex-end;
+      }
+      .avatar-stage {
+        width: min(32vw, 46vh);
+        height: min(32vw, 46vh);
+      }
+      .hero-banner {
+        width: 96%;
+        max-width: 440px;
+        margin-top: -26px;
+        padding: 6px 14px;
+      }
+      .hero-banner h2 { font-size: clamp(20px, 2.8vw, 34px); }
+      .hero-banner .sub1 { font-size: clamp(10px, 1.25vw, 15px); }
+      .hero-banner .sub2 { font-size: clamp(9px, 1.05vw, 13px); }
 
-      .voice-module { width: 100%; gap: 4px; }
-      .wave-box { height: clamp(56px, 11.5vh, 96px); }
-      .mic-btn { width: clamp(40px, 7vh, 60px); height: clamp(40px, 7vh, 60px); font-size: 18px; }
-      .listening-pill { padding: 3px 20px; font-size: clamp(9.5px, 1.15vw, 13px); }
+      .voice-module {
+        width: 100%;
+        gap: 4px;
+      }
+      .wave-box {
+        height: clamp(64px, 13vh, 108px);
+      }
+      .mic-btn {
+        width: clamp(44px, 7.5vh, 66px);
+        height: clamp(44px, 7.5vh, 66px);
+      }
+      .listening-pill {
+        padding: 3px 22px;
+        font-size: clamp(10px, 1.2vw, 14px);
+      }
 
-      .col-right { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; min-height: 0; }
-      .clock-panel { padding: 7px 12px; }
-      .clock-time { font-size: clamp(18px, 2.4vw, 32px); }
-      .clock-date { font-size: clamp(9.5px, 1.05vw, 12.5px); margin-top: 2px; }
+      /* Column 4: Clock/Weather + Recent Activity + Quick Actions + Command Bar */
+      .col-right {
+        display: grid;
+        grid-template-rows: auto auto 1fr auto;
+        gap: 6px;
+        min-height: 0;
+      }
+      .clock-panel {
+        padding: 7px 12px;
+      }
+      .clock-time { font-size: clamp(20px, 2.6vw, 34px); }
+      .clock-date { font-size: clamp(10px, 1.1vw, 13px); margin-top: 2px; }
 
-      .activity-panel { padding: 7px 11px; }
-      .activity-list { gap: 4px; max-height: none; }
-      .activity-item { font-size: clamp(9.5px, 1vw, 12px); }
-      .activity-time { font-size: clamp(8.5px, 0.9vw, 10.5px); }
+      .activity-panel {
+        padding: 7px 11px;
+      }
+      .activity-list { gap: 4px; }
+      .activity-item { font-size: clamp(9.5px, 1.05vw, 12.5px); }
+      .activity-time { font-size: clamp(8.5px, 0.9vw, 11px); }
 
-      .actions-panel { padding: 7px 11px; display: flex; flex-direction: column; justify-content: space-between; }
-      .actions-grid { grid-template-columns: 1fr; gap: 4px; }
-      .q-btn { padding: clamp(4px, 0.75vh, 7px) 10px; font-size: clamp(9.5px, 1.05vw, 12.5px); }
+      .actions-panel {
+        padding: 7px 11px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .actions-grid {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .q-btn {
+        padding: clamp(4px, 0.8vh, 8px) 10px;
+        font-size: clamp(10px, 1.1vw, 13px);
+      }
 
-      .cmd-ready-wrap { gap: 2px; }
-      .cmd-bar { padding: 5px 12px; font-size: clamp(9px, 1.05vw, 12px); }
+      .cmd-ready-wrap {
+        gap: 2px;
+      }
+      .cmd-bar {
+        padding: 6px 12px;
+        font-size: clamp(9.5px, 1.1vw, 13px);
+      }
     }
 
+    /* ==========================================================================
+       4. INTERACTIVE HUD MODAL (Terminal, AI Chat, Settings)
+       ========================================================================== */
     #hud-modal {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(1, 6, 16, 0.84);
+      background: rgba(1, 6, 16, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    #hud-modal.open { display: flex; }
-
+    #hud-modal.open {
+      display: flex;
+    }
     .modal-box {
       width: 100%;
       max-width: 480px;
@@ -463,10 +771,7 @@
       border-radius: 10px;
       padding: 16px;
       box-shadow: 0 0 36px rgba(0, 243, 255, 0.45);
-      max-height: 88vh;
-      overflow-y: auto;
     }
-
     .modal-head {
       display: flex;
       justify-content: space-between;
@@ -475,7 +780,6 @@
       margin-bottom: 12px;
       border-bottom: 1px solid rgba(0, 243, 255, 0.35);
     }
-
     .modal-close {
       padding: 4px 10px;
       background: rgba(0, 243, 255, 0.18);
@@ -486,72 +790,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    .field-group { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
-    .field-group label { font-size: 12px; color: #4ceeff; font-weight: 600; }
-
     .hud-input {
       width: 100%;
-      padding: 8px 11px;
-      background: #020c1c;
-      border: 1px solid rgba(0, 243, 255, 0.5);
-      border-radius: 6px;
-      color: #ffffff;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .modal-btn {
-      padding: 8px 14px;
-      background: linear-gradient(90deg, #0284c7, #00c8e6);
-      border: none;
-      border-radius: 6px;
-      color: #020813;
-      font-weight: 800;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <canvas id="bg-canvas"></canvas>
-
-  <div id="app-shell">
-    <header class="top-bar">
-      <div class="brand-wrap">
-        <div style="width:36px;height:36px;border:1.5px solid #00f3ff;border-radius:8px;display:grid;place-items:center;font-weight:900;color:#00f3ff;" id="topLogoBadge">J</div>
-        <div>
-          <div class="brand-title"><span id="headerName">JANI AI</span> <span>v1.0</span></div>
-          <div class="brand-sub" id="headerSub">Advanced Personal Assistant</div>
-        </div>
-      </div>
-
-      <div class="top-actions">
-        <div class="tagline-pill">Smarter &bull; Faster &bull; Stronger</div>
-        <button class="rotate-btn" id="openSettingsTopBtn">⚙️ Settings</button>
-      </div>
-    </header>
-
-    <div class="hud-grid">
-      <!-- Column 1: Navigation -->
-      <div class="col-left">
-        <div class="hud-card nav-panel">
-          <div class="nav-list">
-            <button class="nav-btn active" data-nav="home">🏠 Home</button>
-            <button class="nav-btn" data-nav="voice">🎙️ Voice Assistant</button>
-            <button class="nav-btn" data-nav="control">⚙️ System Control</button>
-            <button class="nav-btn" data-nav="files">📁 File Manager</button>
-            <button class="nav-btn" data-nav="tools">🤖 AI Tools</button>
-            <button class="nav-btn" data-nav="settings">🎚️ Settings</button>
-            <button class="nav-btn" data-nav="about">ℹ️ About</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Column 2: System Status + Globe + AI Core -->
-      <div class="col-center-left">
-        <div class="hud-card status-panel">
-          <div class="card-title">System Status</div>
-          <div class="stat-row">
-            <div class="stat-header"><span class="stat-label">⚡ CPU Usage</span><span class="stat-val" id="cpuVal">18%</span></div>
-            <div class="bar-track"><div class="bar-fill" id="cpuBar" style="widt
+      padding: 9px 12px;
