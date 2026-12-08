@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -108,10 +107,16 @@
       0% { transform: scale(0.9); opacity: 0.85; }
       100% { transform: scale(1.38); opacity: 0; }
     }
+    @keyframes holoSweep {
+      0% { transform: translateY(-58px); opacity: 0.15; }
+      50% { opacity: 0.65; }
+      100% { transform: translateY(58px); opacity: 0.15; }
+    }
 
     .spin-cw { animation: spinCW 36s linear infinite; transform-origin: center; }
     .spin-ccw { animation: spinCCW 24s linear infinite; transform-origin: center; }
     .avatar-float { animation: floatAvatar 4.5s ease-in-out infinite; }
+    .holo-scan { animation: holoSweep 3.4s ease-in-out infinite; }
 
     /* ==========================================================================
        2. MOBILE-FIRST PORTRAIT LAYOUT (Default Upright Phone Screen)
@@ -304,6 +309,11 @@
       transform: scale(0.94);
     }
 
+    .mic-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 26px rgba(0, 243, 255, 1), inset 0 0 16px rgba(0, 243, 255, 0.75);
+    }
+
     .mic-ring {
       position: absolute;
       inset: -6px;
@@ -325,6 +335,7 @@
       font-size: 13px;
       font-weight: 700;
       color: #dff9ff;
+      cursor: pointer;
     }
 
     /* Navigation Menu (Horizontal Pills on Portrait, Vertical Sidebar on Landscape) */
@@ -549,6 +560,7 @@
       font-weight: 700;
       letter-spacing: 1px;
       color: #9beeff;
+      cursor: pointer;
     }
 
     .stripes {
@@ -771,6 +783,9 @@
       border-radius: 10px;
       padding: 16px;
       box-shadow: 0 0 36px rgba(0, 243, 255, 0.45);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
     }
     .modal-head {
       display: flex;
@@ -779,6 +794,12 @@
       padding-bottom: 10px;
       margin-bottom: 12px;
       border-bottom: 1px solid rgba(0, 243, 255, 0.35);
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #4ceeff;
+      letter-spacing: 0.6px;
     }
     .modal-close {
       padding: 4px 10px;
@@ -790,6 +811,1029 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: #dff8ff;
+    }
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 8px;
+      background: rgba(2, 11, 26, 0.8);
+      border: 1px solid rgba(0, 243, 255, 0.25);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .chat-msg-user {
+      color: #7df9ff;
+      align-self: flex-end;
+      text-align: right;
+    }
+    .chat-msg-ai {
+      color: #eefbff;
+      align-self: flex-start;
+    }
     .hud-input {
       width: 100%;
       padding: 9px 12px;
+      background: rgba(2, 13, 30, 0.95);
+      border: 1px solid rgba(0, 243, 255, 0.6);
+      border-radius: 6px;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 13px;
+      outline: none;
+    }
+    .hud-input:focus {
+      border-color: #7df9ff;
+      box-shadow: 0 0 8px rgba(0, 243, 255, 0.4);
+    }
+    .modal-action-btn {
+      padding: 8px 14px;
+      background: linear-gradient(90deg, rgba(0, 140, 255, 0.45), rgba(0, 243, 255, 0.25));
+      border: 1px solid #00f3ff;
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: rgba(2, 14, 34, 0.7);
+      border: 1px solid rgba(0, 243, 255, 0.25);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <div id="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+          <polygon points="18,2 33,10 33,26 18,34 3,26 3,10" stroke="#00f3ff" stroke-width="2" fill="rgba(0,243,255,0.12)" />
+          <circle cx="18" cy="18" r="6" stroke="#7df9ff" stroke-width="1.8" />
+          <circle cx="18" cy="18" r="2.2" fill="#00f3ff" />
+        </svg>
+        <div>
+          <div class="brand-title glow-text">JANI AI <span>v1.0</span></div>
+          <div class="brand-sub">Advanced Personal Assistant</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="tagline-pill">Intelligence Redefined</div>
+        <button class="rotate-btn" id="rotate-mode-btn" title="Toggle Landscape View">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+          <span id="rotate-btn-label">Rotate View</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 4-Column HUD Grid -->
+    <main class="hud-grid">
+      <!-- Column 1: Left Navigation -->
+      <aside class="col-left">
+        <div class="hud-card nav-panel">
+          <nav class="nav-list" id="nav-list">
+            <button class="nav-btn active" data-nav="Dashboard">
+              <span>🏠</span><span>Dashboard</span>
+            </button>
+            <button class="nav-btn" data-nav="AI Chat">
+              <span>💬</span><span>AI Chat</span>
+            </button>
+            <button class="nav-btn" data-nav="Tasks">
+              <span>✅</span><span>Tasks</span>
+            </button>
+            <button class="nav-btn" data-nav="Notes">
+              <span>📝</span><span>Notes</span>
+            </button>
+            <button class="nav-btn" data-nav="Reminders">
+              <span>⏰</span><span>Reminders</span>
+            </button>
+            <button class="nav-btn" data-nav="Files">
+              <span>📁</span><span>Files</span>
+            </button>
+            <button class="nav-btn" data-nav="Calendar">
+              <span>📅</span><span>Calendar</span>
+            </button>
+            <button class="nav-btn" data-nav="Terminal">
+              <span>💻</span><span>Terminal</span>
+            </button>
+            <button class="nav-btn" data-nav="Settings">
+              <span>⚙️</span><span>Settings</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Column 2: System Status + Holographic Earth + AI Core -->
+      <section class="col-center-left">
+        <div class="hud-card status-panel">
+          <div class="card-title">System Status</div>
+
+          <div class="stat-row">
+            <div class="stat-header">
+              <span class="stat-label"><span>⚡</span><span>CPU</span></span>
+              <span class="stat-val" id="cpu-val">34%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="cpu-bar" style="width: 34%;"></div>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-header">
+              <span class="stat-label"><span>🧠</span><span>RAM</span></span>
+              <span class="stat-val" id="ram-val">62%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="ram-bar" style="width: 62%;"></div>
+            </div>
+          </div>
+
+          <div class="stat-row" style="margin-bottom: 4px;">
+            <div class="stat-header">
+              <span class="stat-label"><span>📶</span><span>Network</span></span>
+              <span class="stat-val" id="net-val">Online</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="net-bar" style="width: 88%;"></div>
+            </div>
+          </div>
+
+          <canvas id="net-canvas" width="220" height="28" style="width: 100%; height: 28px; display: block;"></canvas>
+        </div>
+
+        <!-- Holographic Earth -->
+        <div class="hud-card earth-panel">
+          <svg viewBox="0 0 220 220" style="width: 100%; max-width: 195px; height: auto; max-height: 100%;">
+            <defs>
+              <radialGradient id="earthGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.35" />
+                <stop offset="65%" stop-color="#0077ff" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#00f3ff" stop-opacity="0" />
+              </radialGradient>
+              <clipPath id="globeClip">
+                <circle cx="110" cy="110" r="66" />
+              </clipPath>
+            </defs>
+
+            <circle cx="110" cy="110" r="98" fill="url(#earthGlow)" />
+            <circle cx="110" cy="110" r="88" stroke="rgba(0,243,255,0.35)" stroke-width="1" stroke-dasharray="5 5" fill="none" class="spin-cw" />
+            <circle cx="110" cy="110" r="76" stroke="rgba(125,249,255,0.45)" stroke-width="1.2" stroke-dasharray="14 6 3 6" fill="none" class="spin-ccw" />
+
+            <g clip-path="url(#globeClip)">
+              <circle cx="110" cy="110" r="66" fill="rgba(4, 28, 62, 0.85)" stroke="#00f3ff" stroke-width="1.8" />
+              <!-- Latitude & Longitude Grid -->
+              <ellipse cx="110" cy="110" rx="66" ry="22" stroke="rgba(0,243,255,0.35)" stroke-width="0.9" fill="none" />
+              <ellipse cx="110" cy="110" rx="66" ry="44" stroke="rgba(0,243,255,0.28)" stroke-width="0.9" fill="none" />
+              <ellipse cx="110" cy="110" rx="24" ry="66" stroke="rgba(0,243,255,0.35)" stroke-width="0.9" fill="none" />
+              <ellipse cx="110" cy="110" rx="46" ry="66" stroke="rgba(0,243,255,0.28)" stroke-width="0.9" fill="none" />
+              <line x1="44" y1="110" x2="176" y2="110" stroke="rgba(0,243,255,0.4)" stroke-width="0.9" />
+              <line x1="110" y1="44" x2="110" y2="176" stroke="rgba(0,243,255,0.4)" stroke-width="0.9" />
+              <!-- Stylized Continents -->
+              <path d="M74,82 Q92,72 104,84 Q108,96 92,102 Q76,98 74,82 Z" fill="rgba(0,243,255,0.32)" stroke="#7df9ff" stroke-width="1" />
+              <path d="M122,76 Q142,74 148,90 Q138,104 124,96 Z" fill="rgba(0,243,255,0.28)" stroke="#7df9ff" stroke-width="1" />
+              <path d="M88,116 Q104,114 108,136 Q94,148 84,132 Z" fill="rgba(0,243,255,0.28)" stroke="#7df9ff" stroke-width="1" />
+              <path d="M124,114 Q146,118 142,138 Q126,142 120,126 Z" fill="rgba(0,243,255,0.32)" stroke="#7df9ff" stroke-width="1" />
+            </g>
+
+            <!-- Orbital Beacon -->
+            <circle cx="168" cy="64" r="4" fill="#ffffff" style="animation: pulseBeacon 2.2s infinite;" />
+            <circle cx="168" cy="64" r="8" stroke="#00f3ff" stroke-width="1.2" fill="none" style="animation: pulseBeacon 2.2s infinite;" />
+          </svg>
+        </div>
+
+        <!-- AI Core Card -->
+        <div class="hud-card aicore-panel">
+          <svg width="46" height="46" viewBox="0 0 64 64" style="flex-shrink: 0;">
+            <circle cx="32" cy="32" r="28" stroke="#00f3ff" stroke-width="1.5" stroke-dasharray="8 5" fill="rgba(0,243,255,0.08)" class="spin-cw" />
+            <circle cx="32" cy="32" r="19" stroke="#7df9ff" stroke-width="1.5" fill="rgba(0,140,255,0.16)" class="spin-ccw" />
+            <circle cx="32" cy="32" r="8" fill="#00f3ff" />
+            <circle cx="32" cy="32" r="4" fill="#ffffff" />
+          </svg>
+          <div class="aicore-info">
+            <div class="card-title" style="margin-bottom: 3px;">AI Core</div>
+            <p>All systems operational. Ready to assist.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: Central Blue Hologram Earth + JANI AI Banner + Voice Wave Visualizer -->
+      <section class="col-center">
+        <div class="center-hero">
+          <div class="avatar-stage avatar-float">
+            <svg viewBox="0 0 280 280" style="width: 100%; height: 100%;">
+              <defs>
+                <radialGradient id="holoEarthCore" cx="42%" cy="38%" r="58%">
+                  <stop offset="0%" stop-color="#8efaff" stop-opacity="0.72" />
+                  <stop offset="45%" stop-color="#00b8ff" stop-opacity="0.48" />
+                  <stop offset="82%" stop-color="#0048cc" stop-opacity="0.32" />
+                  <stop offset="100%" stop-color="#00f3ff" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="holoAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.42" />
+                  <stop offset="65%" stop-color="#0077ff" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="#00f3ff" stop-opacity="0" />
+                </radialGradient>
+                <clipPath id="centerHoloGlobeClip">
+                  <circle cx="140" cy="132" r="76" />
+                </clipPath>
+              </defs>
+
+              <!-- Outer Holographic Aura & Orbital Rings -->
+              <circle cx="140" cy="132" r="128" fill="url(#holoAura)" />
+              <circle cx="140" cy="132" r="118" stroke="rgba(0,243,255,0.48)" stroke-width="1.5" stroke-dasharray="16 8" fill="none" class="spin-cw" />
+              <circle cx="140" cy="132" r="105" stroke="rgba(125,249,255,0.38)" stroke-width="1.2" stroke-dasharray="5 6" fill="none" class="spin-ccw" />
+              <ellipse cx="140" cy="132" rx="114" ry="30" transform="rotate(-18 140 132)" stroke="rgba(125,249,255,0.55)" stroke-width="1.2" stroke-dasharray="9 6" fill="none" class="spin-cw" />
+
+              <!-- Animated Blue Hologram Earth -->
+              <g clip-path="url(#centerHoloGlobeClip)">
+                <circle cx="140" cy="132" r="76" fill="rgba(3, 24, 58, 0.88)" stroke="#00f3ff" stroke-width="2" />
+                <circle cx="140" cy="132" r="76" fill="url(#holoEarthCore)" />
+
+                <!-- Rotating Latitude & Longitude Grid -->
+                <g class="spin-cw">
+                  <ellipse cx="140" cy="132" rx="76" ry="26" stroke="rgba(125,249,255,0.42)" stroke-width="1" fill="none" />
+                  <ellipse cx="140" cy="132" rx="76" ry="52" stroke="rgba(0,243,255,0.32)" stroke-width="1" fill="none" />
+                  <ellipse cx="140" cy="132" rx="28" ry="76" stroke="rgba(125,249,255,0.45)" stroke-width="1" fill="none" />
+                  <ellipse cx="140" cy="132" rx="54" ry="76" stroke="rgba(0,243,255,0.32)" stroke-width="1" fill="none" />
+                  <line x1="64" y1="132" x2="216" y2="132" stroke="rgba(125,249,255,0.48)" stroke-width="1" />
+                  <line x1="140" y1="56" x2="140" y2="208" stroke="rgba(125,249,255,0.48)" stroke-width="1" />
+
+                  <!-- Holographic Continents -->
+                  <path d="M96,96 Q116,84 132,98 Q138,116 118,124 Q98,118 96,96 Z" fill="rgba(0,243,255,0.34)" stroke="#8efaff" stroke-width="1.3" />
+                  <path d="M150,88 Q174,86 182,106 Q170,124 152,114 Z" fill="rgba(0,243,255,0.28)" stroke="#8efaff" stroke-width="1.3" />
+                  <path d="M112,138 Q132,136 136,164 Q118,178 106,158 Z" fill="rgba(0,243,255,0.3)" stroke="#8efaff" stroke-width="1.3" />
+                  <path d="M152,136 Q178,140 174,166 Q154,172 146,150 Z" fill="rgba(0,243,255,0.34)" stroke="#8efaff" stroke-width="1.3" />
+                </g>
+
+                <!-- Hologram Scan Beam -->
+                <rect x="64" y="128" width="152" height="8" fill="rgba(125,249,255,0.22)" class="holo-scan" />
+              </g>
+
+              <!-- Outer Globe Rim & Orbital Beacon -->
+              <circle cx="140" cy="132" r="76" stroke="#5ceeff" stroke-width="2" fill="none" />
+              <circle cx="204" cy="78" r="4.5" fill="#ffffff" style="animation: pulseBeacon 2.2s infinite;" />
+              <circle cx="204" cy="78" r="9.5" stroke="#00f3ff" stroke-width="1.4" fill="none" style="animation: pulseBeacon 2.2s infinite;" />
+            </svg>
+          </div>
+
+          <div class="hero-banner">
+            <h2 class="glow-white">JANI AI</h2>
+            <div class="sub1">Your Personal AI</div>
+            <div class="sub2">Intelligence Redefined</div>
+          </div>
+        </div>
+
+        <!-- Voice Visualizer & Mic Section -->
+        <div class="voice-module">
+          <div class="wave-box">
+            <canvas id="wave-canvas" width="420" height="100" style="width: 100%; height: 100%;"></canvas>
+            <button class="mic-btn" id="mic-btn" title="Toggle Voice Input">
+              <span class="mic-ring" id="mic-ring"></span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10v1a7 7 0 0 0 14 0v-1" />
+                <line x1="12" y1="18" x2="12" y2="22" />
+                <line x1="8" y1="22" x2="16" y2="22" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="listening-pill" id="listening-pill">
+            <span>🎙️</span>
+            <span id="listening-label">Listening...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 4: Clock/Weather + Recent Activity + Quick Actions + Command Bar -->
+      <aside class="col-right">
+        <!-- Clock & Weather -->
+        <div class="hud-card clock-panel">
+          <div>
+            <div class="clock-time glow-text" id="clock-time">15:52</div>
+            <div class="clock-date" id="clock-date">Tue, Dec 8, 2026</div>
+          </div>
+          <div class="weather-box" id="weather-box" title="Click for weather details">
+            <span style="font-size: 20px;">☀️</span>
+            <span style="font-size: 13px; font-weight: 700; color: #ffffff;" id="weather-temp">22°C</span>
+            <span style="font-size: 10px; color: #8edcf6;" id="weather-city">Quetta</span>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="hud-card activity-panel">
+          <div class="card-title">Recent Activity</div>
+          <ul class="activity-list" id="activity-list">
+            <li class="activity-item">
+              <span class="activity-left"><span>💬</span><span>Asked AI about Q3 budget</span></span>
+              <span class="activity-time">2m ago</span>
+            </li>
+            <li class="activity-item">
+              <span class="activity-left"><span>✅</span><span>Completed "Design review"</span></span>
+              <span class="activity-time">15m ago</span>
+            </li>
+            <li class="activity-item">
+              <span class="activity-left"><span>⏰</span><span>Reminder set for 3 PM</span></span>
+              <span class="activity-time">1h ago</span>
+            </li>
+            <li class="activity-item">
+              <span class="activity-left"><span>📝</span><span>Edited "Project Notes"</span></span>
+              <span class="activity-time">3h ago</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="hud-card actions-panel">
+          <div class="card-title">Quick Actions</div>
+          <div class="actions-grid">
+            <button class="q-btn" data-action="New Task"><span>➕</span><span>New Task</span></button>
+            <button class="q-btn" data-action="New Note"><span>📝</span><span>New Note</span></button>
+            <button class="q-btn" data-action="Set Reminder"><span>⏰</span><span>Set Reminder</span></button>
+            <button class="q-btn" data-action="Ask AI"><span>💬</span><span>Ask AI</span></button>
+          </div>
+        </div>
+
+        <!-- Bottom Command Ready Bar -->
+        <div class="cmd-ready-wrap">
+          <div class="cmd-bar" id="cmd-bar" title="Click to open AI Command Console">
+            <span id="cmd-status-text">COMMAND READY</span>
+            <span class="stripes"></span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Interactive HUD Modal -->
+  <div id="hud-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title glow-text" id="modal-title">JANI AI CONSOLE</span>
+        <button class="modal-close" id="modal-close">CLOSE [X]</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const API_KEY_STORAGE = "jani_ai_gemini_api_key";
+
+      // ========================================================================
+      // STATE & PERSISTENCE
+      // ========================================================================
+      const state = {
+        listening: false,
+        activeNav: "Dashboard",
+        apiKey: localStorage.getItem(API_KEY_STORAGE) || "",
+        tasks: [
+          { id: 1, text: "Design review", done: true },
+          { id: 2, text: "Update Q3 budget sheet", done: false }
+        ],
+        notes: [
+          { id: 1, title: "Project Notes", body: "JANI AI v1.0 HUD core modules synchronized." }
+        ],
+        reminders: [
+          { id: 1, text: "Afternoon sync check", time: "15:00" }
+        ],
+        messages: [
+          { sender: "ai", text: "JANI AI v1.0 online. How can I assist you?" }
+        ],
+        settings: {
+          voiceReplies: true,
+          autoTelemetry: true
+        }
+      };
+
+      function addActivity(icon, text) {
+        const list = document.getElementById("activity-list");
+        if (!list) return;
+        const li = document.createElement("li");
+        li.className = "activity-item";
+        li.innerHTML = `<span class="activity-left"><span>${icon}</span><span>${escapeHtml(text)}</span></span><span class="activity-time">Just now</span>`;
+        list.prepend(li);
+        while (list.children.length > 4) {
+          list.removeChild(list.lastElementChild);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function speak(text) {
+        if (!state.settings.voiceReplies || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 1.02;
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+
+      function localFallbackReply(input) {
+        const q = input.toLowerCase().trim();
+        if (q.includes("time")) {
+          return "Current time is " + document.getElementById("clock-time").textContent + ".";
+        }
+        if (q.includes("status") || q.includes("cpu") || q.includes("ram")) {
+          return `CPU at ${document.getElementById("cpu-val").textContent}, RAM at ${document.getElementById("ram-val").textContent}, Network ${document.getElementById("net-val").textContent}.`;
+        }
+        if (q.includes("weather")) {
+          return `Current weather in ${document.getElementById("weather-city").textContent} is ${document.getElementById("weather-temp").textContent} and clear.`;
+        }
+        if (q.includes("help")) {
+          return "Save your API Key in Settings for full AI replies, or ask for 'time', 'status', or 'weather'.";
+        }
+        return `JANI AI processed: "${input}". (Add an API Key in Settings for live AI responses.)`;
+      }
+
+      async function generateAiReply(input) {
+        const key = (state.apiKey || localStorage.getItem(API_KEY_STORAGE) || "").trim();
+        if (!key) {
+          return localFallbackReply(input);
+        }
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{ text: "You are JANI AI, a helpful personal AI assistant. Keep answers clear, concise, and helpful." }]
+                },
+                contents: [{ parts: [{ text: input }] }]
+              })
+            }
+          );
+          if (!res.ok) {
+            throw new Error("API request failed");
+          }
+          const data = await res.json();
+          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (replyText && replyText.trim()) {
+            return replyText.trim();
+          }
+          return localFallbackReply(input);
+        } catch (_) {
+          return localFallbackReply(input);
+        }
+      }
+
+      // ========================================================================
+      // LIVE CLOCK & DATE
+      // ========================================================================
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const timeEl = document.getElementById("clock-time");
+        const dateEl = document.getElementById("clock-date");
+        if (timeEl) timeEl.textContent = `${hh}:${mm}`;
+        if (dateEl) {
+          dateEl.textContent = now.toLocaleDateString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+          });
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // ========================================================================
+      // SYSTEM TELEMETRY & NETWORK GRAPH
+      // ========================================================================
+      let cpu = 34;
+      let ram = 62;
+      const netHistory = [72, 78, 75, 84, 88, 82, 90, 86, 88, 92, 85, 89];
+
+      function updateTelemetry() {
+        if (!state.settings.autoTelemetry) return;
+        cpu = Math.max(14, Math.min(86, cpu + Math.floor((Math.random() - 0.48) * 10)));
+        ram = Math.max(38, Math.min(91, ram + Math.floor((Math.random() - 0.48) * 6)));
+        const netPct = Math.max(65, Math.min(99, 82 + Math.floor((Math.random() - 0.4) * 14)));
+
+        document.getElementById("cpu-val").textContent = `${cpu}%`;
+        document.getElementById("cpu-bar").style.width = `${cpu}%`;
+        document.getElementById("ram-val").textContent = `${ram}%`;
+        document.getElementById("ram-bar").style.width = `${ram}%`;
+        document.getElementById("net-bar").style.width = `${netPct}%`;
+
+        netHistory.push(netPct);
+        if (netHistory.length > 18) netHistory.shift();
+        drawNetGraph();
+      }
+
+      function drawNetGraph() {
+        const canvas = document.getElementById("net-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#00f3ff";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        netHistory.forEach((val, idx) => {
+          const x = (idx / Math.max(1, netHistory.length - 1)) * w;
+          const y = h - ((val - 40) / 60) * (h - 6) - 3;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+      drawNetGraph();
+      setInterval(updateTelemetry, 2400);
+
+      // ========================================================================
+      // BACKGROUND GRID CANVAS & VOICE WAVE VISUALIZER
+      // ========================================================================
+      const bgCanvas = document.getElementById("bg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      const waveCanvas = document.getElementById("wave-canvas");
+      const waveCtx = waveCanvas.getContext("2d");
+
+      function resizeCanvases() {
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
+      }
+      resizeCanvases();
+      window.addEventListener("resize", resizeCanvases);
+
+      let animTick = 0;
+      function renderLoop() {
+        animTick += 0.045;
+
+        // Background HUD grid
+        const bw = bgCanvas.width;
+        const bh = bgCanvas.height;
+        bgCtx.clearRect(0, 0, bw, bh);
+        const grad = bgCtx.createRadialGradient(bw * 0.5, bh * 0.45, 40, bw * 0.5, bh * 0.5, Math.max(bw, bh) * 0.75);
+        grad.addColorStop(0, "#061c3d");
+        grad.addColorStop(1, "#020813");
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bw, bh);
+
+        bgCtx.strokeStyle = "rgba(0, 243, 255, 0.05)";
+        bgCtx.lineWidth = 1;
+        const step = 36;
+        for (let x = 0; x < bw; x += step) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(x, 0);
+          bgCtx.lineTo(x, bh);
+          bgCtx.stroke();
+        }
+        for (let y = 0; y < bh; y += step) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, y);
+          bgCtx.lineTo(bw, y);
+          bgCtx.stroke();
+        }
+
+        // Voice Waveform
+        const ww = waveCanvas.width;
+        const wh = waveCanvas.height;
+        const midY = wh / 2;
+        waveCtx.clearRect(0, 0, ww, wh);
+
+        // Baseline
+        waveCtx.strokeStyle = "rgba(0, 243, 255, 0.25)";
+        waveCtx.lineWidth = 1;
+        waveCtx.beginPath();
+        waveCtx.moveTo(0, midY);
+        waveCtx.lineTo(ww, midY);
+        waveCtx.stroke();
+
+        const ampScale = state.listening ? 28 : 10;
+        const speed = state.listening ? animTick * 2.4 : animTick * 0.85;
+
+        for (let layer = 0; layer < 2; layer++) {
+          waveCtx.strokeStyle = layer === 0 ? "#00f3ff" : "rgba(125, 249, 255, 0.55)";
+          waveCtx.lineWidth = layer === 0 ? 2 : 1.2;
+          waveCtx.beginPath();
+          for (let x = 0; x <= ww; x += 3) {
+            const normX = (x / ww) * Math.PI * 2;
+            const envelope = Math.sin((x / ww) * Math.PI);
+            const y =
+              midY +
+              Math.sin(normX * 4 + speed + layer) * ampScale * envelope * 0.65 +
+              Math.cos(normX * 9 - speed * 1.3) * (ampScale * 0.35) * envelope;
+            if (x === 0) waveCtx.moveTo(x, y);
+            else waveCtx.lineTo(x, y);
+          }
+          waveCtx.stroke();
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+      requestAnimationFrame(renderLoop);
+
+      // ========================================================================
+      // VOICE / MIC INTERACTION
+      // ========================================================================
+      let recognition = null;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = "en-US";
+        recognition.interimResults = false;
+        recognition.onresult = async (event) => {
+          const transcript = event.results[0][0].transcript;
+          addActivity("🎙️", `Voice: "${transcript}"`);
+          state.messages.push({ sender: "user", text: transcript });
+          stopListening();
+          openModal("AI Chat");
+          const reply = await generateAiReply(transcript);
+          state.messages.push({ sender: "ai", text: reply });
+          speak(reply);
+          if (modal.classList.contains("open") && modalTitle.textContent.includes("AI CHAT")) {
+            openModal("AI Chat");
+          }
+        };
+        recognition.onerror = () => stopListening();
+        recognition.onend = () => {
+          if (state.listening) stopListening();
+        };
+      }
+
+      function startListening() {
+        state.listening = true;
+        document.getElementById("mic-btn").classList.add("active");
+        document.getElementById("listening-label").textContent = "Listening...";
+        document.getElementById("cmd-status-text").textContent = "VOICE INPUT ACTIVE";
+        if (recognition) {
+          try { recognition.start(); } catch (_) {}
+        }
+      }
+
+      function stopListening() {
+        state.listening = false;
+        document.getElementById("mic-btn").classList.remove("active");
+        document.getElementById("listening-label").textContent = "Listening...";
+        document.getElementById("cmd-status-text").textContent = "COMMAND READY";
+        if (recognition) {
+          try { recognition.stop(); } catch (_) {}
+        }
+      }
+
+      function toggleMic() {
+        if (state.listening) {
+          stopListening();
+        } else {
+          startListening();
+          if (!recognition) {
+            addActivity("🎙️", "Voice visualizer active");
+          }
+        }
+      }
+
+      document.getElementById("mic-btn").addEventListener("click", toggleMic);
+      document.getElementById("listening-pill").addEventListener("click", toggleMic);
+
+      // ========================================================================
+      // ROTATE VIEW HELPER (FOR PORTRAIT MOBILE SCREENS)
+      // ========================================================================
+      document.getElementById("rotate-mode-btn").addEventListener("click", () => {
+        const label = document.getElementById("rotate-btn-label");
+        if (screen.orientation && screen.orientation.lock) {
+          const isLand = screen.orientation.type.includes("landscape");
+          screen.orientation.lock(isLand ? "portrait" : "landscape").catch(() => {
+            label.textContent = "Tilt Phone";
+          });
+        } else {
+          label.textContent = "Tilt Phone";
+        }
+      });
+
+      // ========================================================================
+      // NAVIGATION, QUICK ACTIONS & MODAL SYSTEM
+      // ========================================================================
+      const modal = document.getElementById("hud-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalBody = document.getElementById("modal-body");
+
+      function closeModal() {
+        modal.classList.remove("open");
+      }
+
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      function openModal(section) {
+        modalTitle.textContent = `JANI AI — ${section.toUpperCase()}`;
+        modalBody.innerHTML = "";
+
+        if (section === "AI Chat" || section === "Ask AI") {
+          const log = document.createElement("div");
+          log.className = "chat-log";
+          function renderLog() {
+            log.innerHTML = state.messages
+              .map((m) => `<div class="${m.sender === "user" ? "chat-msg-user" : "chat-msg-ai"}"><strong>${m.sender === "user" ? "YOU" : "JANI"}:</strong> ${escapeHtml(m.text)}</div>`)
+              .join("");
+            log.scrollTop = log.scrollHeight;
+          }
+          renderLog();
+
+          const form = document.createElement("form");
+          form.style.display = "flex";
+          form.style.gap = "8px";
+          form.innerHTML = `<input class="hud-input" type="text" placeholder="Ask JANI AI..." required /><button class="modal-action-btn" type="submit">SEND</button>`;
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const inp = form.querySelector("input");
+            const btn = form.querySelector("button");
+            const text = inp.value.trim();
+            if (!text) return;
+            state.messages.push({ sender: "user", text });
+            addActivity("💬", `Asked AI: ${text.slice(0, 26)}`);
+            inp.value = "";
+            inp.disabled = true;
+            btn.disabled = true;
+            renderLog();
+
+            const reply = await generateAiReply(text);
+            state.messages.push({ sender: "ai", text: reply });
+            speak(reply);
+            inp.disabled = false;
+            btn.disabled = false;
+            renderLog();
+            inp.focus();
+          });
+
+          modalBody.appendChild(log);
+          modalBody.appendChild(form);
+        } else if (section === "Tasks" || section === "New Task") {
+          const listWrap = document.createElement("div");
+          listWrap.style.display = "flex";
+          listWrap.style.flexDirection = "column";
+          listWrap.style.gap = "6px";
+
+          function renderTasks() {
+            listWrap.innerHTML = state.tasks
+              .map(
+                (t) => `<label class="setting-row" style="cursor:pointer;">
+                  <span><input type="checkbox" data-task-id="${t.id}" ${t.done ? "checked" : ""} /> <span style="${t.done ? "text-decoration:line-through;opacity:0.65;" : ""}">${escapeHtml(t.text)}</span></span>
+                  <button class="modal-close" data-del-task="${t.id}">DEL</button>
+                </label>`
+              )
+              .join("");
+            listWrap.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+              cb.addEventListener("change", () => {
+                const task = state.tasks.find((item) => item.id === Number(cb.dataset.taskId));
+                if (task) {
+                  task.done = cb.checked;
+                  addActivity("✅", `${task.done ? "Completed" : "Reopened"} "${task.text}"`);
+                  renderTasks();
+                }
+              });
+            });
+            listWrap.querySelectorAll("[data-del-task]").forEach((btn) => {
+              btn.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                state.tasks = state.tasks.filter((item) => item.id !== Number(btn.dataset.delTask));
+                renderTasks();
+              });
+            });
+          }
+          renderTasks();
+
+          const form = document.createElement("form");
+          form.style.display = "flex";
+          form.style.gap = "8px";
+          form.innerHTML = `<input class="hud-input" type="text" placeholder="Add new task..." required /><button class="modal-action-btn" type="submit">ADD</button>`;
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inp = form.querySelector("input");
+            const val = inp.value.trim();
+            if (!val) return;
+            state.tasks.push({ id: Date.now(), text: val, done: false });
+            addActivity("➕", `Added task "${val}"`);
+            inp.value = "";
+            renderTasks();
+          });
+
+          modalBody.appendChild(listWrap);
+          modalBody.appendChild(form);
+        } else if (section === "Notes" || section === "New Note") {
+          const noteList = document.createElement("div");
+          noteList.style.display = "flex";
+          noteList.style.flexDirection = "column";
+          noteList.style.gap = "6px";
+
+          function renderNotes() {
+            noteList.innerHTML = state.notes
+              .map((n) => `<div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+                <strong style="color:#7df9ff;">${escapeHtml(n.title)}</strong>
+                <span>${escapeHtml(n.body)}</span>
+              </div>`)
+              .join("");
+          }
+          renderNotes();
+
+          const form = document.createElement("form");
+          form.style.display = "flex";
+          form.style.flexDirection = "column";
+          form.style.gap = "8px";
+          form.innerHTML = `<input class="hud-input" type="text" placeholder="Note title..." required /><textarea class="hud-input" rows="2" placeholder="Write note..." required></textarea><button class="modal-action-btn" type="submit">SAVE NOTE</button>`;
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const title = form.querySelector("input").value.trim();
+            const body = form.querySelector("textarea").value.trim();
+            if (!title || !body) return;
+            state.notes.unshift({ id: Date.now(), title, body });
+            addActivity("📝", `Saved note "${title}"`);
+            form.reset();
+            renderNotes();
+          });
+
+          modalBody.appendChild(noteList);
+          modalBody.appendChild(form);
+        } else if (section === "Reminders" || section === "Set Reminder") {
+          const remList = document.createElement("div");
+          remList.style.display = "flex";
+          remList.style.flexDirection = "column";
+          remList.style.gap = "6px";
+
+          function renderReminders() {
+            remList.innerHTML = state.reminders
+              .map((r) => `<div class="setting-row"><span>⏰ ${escapeHtml(r.text)}</span><span style="color:#7df9ff;font-family:var(--font-mono);">${escapeHtml(r.time)}</span></div>`)
+              .join("");
+          }
+          renderReminders();
+
+          const form = document.createElement("form");
+          form.style.display = "flex";
+          form.style.gap = "8px";
+          form.innerHTML = `<input class="hud-input" type="text" placeholder="Reminder..." required /><input class="hud-input" type="time" value="16:30" style="width:120px;" required /><button class="modal-action-btn" type="submit">SET</button>`;
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const text = form.querySelector("input[type='text']").value.trim();
+            const time = form.querySelector("input[type='time']").value;
+            if (!text) return;
+            state.reminders.unshift({ id: Date.now(), text, time });
+            addActivity("⏰", `Reminder set for ${time}`);
+            form.reset();
+            renderReminders();
+          });
+
+          modalBody.appendChild(remList);
+          modalBody.appendChild(form);
+        } else if (section === "Terminal") {
+          const termOut = document.createElement("div");
+          termOut.className = "chat-log";
+          termOut.innerHTML = `<div class="chat-msg-ai">JANI-OS v1.0 TTY0 READY. Type 'help', 'status', 'time', or 'clear'.</div>`;
+
+          const form = document.createElement("form");
+          form.style.display = "flex";
+          form.style.gap = "8px";
+          form.innerHTML = `<input class="hud-input" type="text" placeholder="jani@hud:~$ enter command" style="font-family:var(--font-mono);" required /><button class="modal-action-btn" type="submit">RUN</button>`;
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const inp = form.querySelector("input");
+            const cmd = inp.value.trim();
+            if (!cmd) return;
+            if (cmd.toLowerCase() === "clear") {
+              termOut.innerHTML = "";
+            } else {
+              const out = await generateAiReply(cmd);
+              termOut.innerHTML += `<div class="chat-msg-user">$ ${escapeHtml(cmd)}</div><div class="chat-msg-ai">${escapeHtml(out)}</div>`;
+              addActivity("💻", `Ran cmd: ${cmd.slice(0, 22)}`);
+            }
+            termOut.scrollTop = termOut.scrollHeight;
+            inp.value = "";
+          });
+
+          modalBody.appendChild(termOut);
+          modalBody.appendChild(form);
+        } else if (section === "Settings") {
+          modalBody.innerHTML = `
+            <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#7df9ff;">AI API Key</strong>
+                <span id="api-key-status" style="font-family:var(--font-mono);font-size:11px;color:${state.apiKey ? "#5ceeff" : "#8edcf6"};">${state.apiKey ? "SAVED" : "NOT SET"}</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input class="hud-input" id="api-key-input" type="password" placeholder="Paste your API key here..." value="${escapeHtml(state.apiKey)}" />
+                <button class="modal-action-btn" id="api-key-save-btn" type="button">SAVE</button>
+                <button class="modal-close" id="api-key-clear-btn" type="button">CLEAR</button>
+              </div>
+            </div>
+            <label class="setting-row" style="cursor:pointer;">
+              <span>Voice Replies (Speech Synthesis)</span>
+              <input type="checkbox" id="opt-voice" ${state.settings.voiceReplies ? "checked" : ""} />
+            </label>
+            <label class="setting-row" style="cursor:pointer;">
+              <span>Live Telemetry Simulation</span>
+              <input type="checkbox" id="opt-telem" ${state.settings.autoTelemetry ? "checked" : ""} />
+            </label>
+          `;
+
+          const keyInput = modalBody.querySelector("#api-key-input");
+          const keyStatus = modalBody.querySelector("#api-key-status");
+
+          modalBody.querySelector("#api-key-save-btn").addEventListener("click", () => {
+            const val = keyInput.value.trim();
+            state.apiKey = val;
+            if (val) {
+              localStorage.setItem(API_KEY_STORAGE, val);
+              keyStatus.textContent = "SAVED";
+              keyStatus.style.color = "#5ceeff";
+              addActivity("🔑", "Updated AI API Key");
+            } else {
+              localStorage.removeItem(API_KEY_STORAGE);
+              keyStatus.textContent = "NOT SET";
+              keyStatus.style.color = "#8edcf6";
+            }
+          });
+
+          modalBody.querySelector("#api-key-clear-btn").addEventListener("click", () => {
+            state.apiKey = "";
+            keyInput.value = "";
+            localStorage.removeItem(API_KEY_STORAGE);
+            keyStatus.textContent = "NOT SET";
+            keyStatus.style.color = "#8edcf6";
+            addActivity("🔑", "Cleared AI API Key");
+          });
+
+          modalBody.querySelector("#opt-voice").addEventListener("change", (e) => {
+            state.settings.voiceReplies = e.target.checked;
+          });
+          modalBody.querySelector("#opt-telem").addEventListener("change", (e) => {
+            state.settings.autoTelemetry = e.target.checked;
+          });
+        } else {
+          modalBody.innerHTML = `
+            <div class="setting-row"><span>Active Module</span><strong style="color:#7df9ff;">${escapeHtml(section)}</strong></div>
+            <div class="setting-row"><span>Open Tasks</span><span>${state.tasks.filter((t) => !t.done).length}</span></div>
+            <div class="setting-row"><span>Saved Notes</span><span>${state.notes.length}</span></div>
+            <div class="setting-row"><span>Scheduled Reminders</span><span>${state.reminders.length}</span></div>
+          `;
+        }
+
+        modal.classList.add("open");
+      }
+
+      document.querySelectorAll("#nav-list .nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#nav-list .nav-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const navName = btn.dataset.nav;
+          state.activeNav = navName;
+          if (navName !== "Dashboard") {
+            openModal(navName);
+          }
+        });
+      });
+
+      document.querySelectorAll(".q-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openModal(btn.dataset.action);
+        });
+      });
+
+      document.getElementById("cmd-bar").addEventListener("click", () => {
+        openModal("AI Chat");
+      });
+
+      document.getElementById("weather-box").addEventListener("click", () => {
+        openModal("Weather — Quetta");
+      });
+    })();
+  </script>
+</body>
+</html>
